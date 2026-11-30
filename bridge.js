@@ -168,7 +168,7 @@
   async function processReq(r) {
     lastOut = []; pendingSave = [];
     const keys = r.sources.map(s => s.path);
-    const req = { entries: r.entries, compress: r.compress, split_mb: r.split_mb, reserve_kb: r.reserve_kb, on_oversize: r.on_oversize, base_name: r.base_name, pdfa: r.pdfa };
+    const req = { entries: r.entries, compress: r.compress, split_mb: r.split_mb, reserve_kb: r.reserve_kb, on_oversize: r.on_oversize, base_name: r.base_name, pdfa: r.pdfa, discard_signature: !!r.discard_signature };
     const res = await call('process', { keys, passwords: r.sources.map(s => s.password || null), req });
     if (res.json.status !== 'done') return res.json;
     const names = [];

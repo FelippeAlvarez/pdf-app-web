@@ -70,10 +70,9 @@ async function openWithPassword(path) {
 async function addSource(path, insertAt /* índice na lista de entries ou null */) {
   const got = await openWithPassword(path); if (!got) return 0;
   const { info, password } = got;
-  $('#banner-signed').hidden = !info.signed;
-  if (info.signed) { toast('err', 'O arquivo "' + baseName(path) + '" possui assinatura digital e não pode ser processado; foi ignorado.'); return 0; }
+  if (info.signed) toast('warn', 'O arquivo "' + baseName(path) + '" possui assinatura digital. Para processá-lo, marque "Descartar a assinatura digital" em Saída (o arquivo gerado ficará sem assinatura).');
   const idx = S.sources.length;
-  S.sources.push({ path, password, pages: info.pages, name: baseName(path), form: info.has_form, size: info.size_bytes, enc: info.encrypted });
+  S.sources.push({ path, password, pages: info.pages, name: baseName(path), form: info.has_form, size: info.size_bytes, enc: info.encrypted, signed: !!info.signed });
   const news = Array.from({ length: info.pages }, (_, i) => ({ id: S.nextId++, src: idx, page: i + 1, rot: 0 }));
   if (insertAt == null) S.entries.push(...news); else S.entries.splice(insertAt, 0, ...news);
   if (idx === 0) {
@@ -128,7 +127,15 @@ async function pumpThumbs() {
       try {
         const imgs = await api('thumbnails', { path: s.path, password: s.password, from: first.page, count: batch.length, dpi: 40 });
         imgs.forEach((b64, i) => S.thumbs.set(key(first.src, first.page + i), 'data:image/png;base64,' + b64));
-      } catch (e) { batch.forEach(b => S.thumbs.set(key(b.src, b.page), 'err')); }
+      } catch (e) {
+        // se o lote falhou, tenta página a página: só a que realmente não desenha fica "sem prévia"
+        for (const b of batch) {
+          try {
+            const one = await api('thumbnails', { path: s.path, password: s.password, from: b.page, count: 1, dpi: 40 });
+            S.thumbs.set(key(b.src, b.page), one && one[0] ? 'data:image/png;base64,' + one[0] : 'err');
+          } catch (e2) { S.thumbs.set(key(b.src, b.page), 'err'); }
+        }
+      }
       paintThumbs();
     }
   } finally { thumbRunning = false; }
@@ -146,6 +153,9 @@ function paintThumbs() {
 
 /* ---------- renderização da grade ---------- */
 function render() {
+  const anySigned = S.sources.some(x => x.signed);
+  $('#banner-signed').hidden = !anySigned; $('#sig-box').hidden = !anySigned;
+  if (!anySigned) $('#discard-sig').checked = false;
   const has = S.entries.length > 0;
   $('#empty').hidden = has;
   $$('#btn-insert,#btn-rotl,#btn-rotr,#btn-dup,#btn-del,#btn-all,#btn-run,#btn-multi').forEach(b => b.disabled = !has);
@@ -391,6 +401,7 @@ function buildRequest(onOversize, rasterOk) {
     on_oversize: onOversize,
     out_dir: S.outDir || dirOf(S.sources[0].path),
     base_name: ($('#base-name').value || oldAce(stem(S.sources[0].path))).replace(/[\\/:*?"<>|]/g, '_'),
+    discard_signature: S.sources.some(x => x.signed) && $('#discard-sig').checked,
     pdfa: { enabled: $('#pdfa-on').checked, allow_raster: !!rasterOk, dpi: 200, title: ($('#base-name').value || oldAce(stem(S.sources[0].path))).replace(/[\\/:*?"<>|]/g, '_') },
   };
 }
@@ -400,6 +411,10 @@ async function run() {
   if ($('#split-on').checked) {
     const v = parseFloat(String($('#split-mb').value).replace(',', '.'));
     if (!(v > 0)) { toast('err', 'Informe um tamanho máximo maior que zero.'); return; }
+  }
+  if (S.sources.some(x => x.signed) && !$('#discard-sig').checked) {
+    toast('err', 'O arquivo tem assinatura digital. Marque "Descartar a assinatura digital" em Saída para processar (o arquivo gerado ficará sem assinatura) ou use o original sem assinatura.');
+    const b = $('#sig-box'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
   }
   let policy = $('input[name=oversize]:checked').value;
   let rasterOk = $('#pdfa-on').checked && $('#pdfa-raster').checked;

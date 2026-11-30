@@ -1,5 +1,5 @@
 // Service worker: guarda todos os arquivos do app no primeiro acesso, para uso off-line.
-const VERSION = '06d97f44f0ae';
+const VERSION = 'ab5e8ca42499';
 const CACHE = 'pdfapp-' + VERSION;
 
 self.addEventListener('install', (e) => {

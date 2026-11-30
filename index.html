@@ -65,7 +65,7 @@
     <span id="doc-info" class="muted"></span>
   </div>
   <div id="files" class="files" hidden></div>
-  <div id="banner-signed" class="banner warn" hidden>Este PDF possui assinatura digital. Qualquer alteração a invalida, por isso o app não o processa. Use o arquivo original, sem assinatura.</div>
+  <div id="banner-signed" class="banner warn" hidden>Este PDF possui assinatura digital. Qualquer alteração a invalida. Para processá-lo, marque <strong>Descartar a assinatura digital</strong> em Saída: o arquivo gerado fica SEM assinatura e o original não é alterado.</div>
   <div class="split">
     <div id="grid-wrap" class="grid-wrap">
       <div id="empty" class="empty home">
@@ -116,6 +116,11 @@
       <p class="hint" id="pdfa-hint">Formato exigido por alguns cartórios e sistemas: fontes dentro do arquivo, sem criptografia, scripts ou anexos. Confirme com o destino qual PDF/A ele aceita. Se for assinar, converta primeiro e assine depois, em outro programa. Veja o Manual (seção 5).</p>
       <div id="pdfa-opts" hidden>
         <label class="check"><input type="checkbox" id="pdfa-raster"> Se uma página não puder ser convertida de outro modo, transformá-la em imagem (o texto dela deixa de ser selecionável)</label>
+      </div>
+
+      <div id="sig-box" hidden>
+        <label class="check"><input type="checkbox" id="discard-sig"> Descartar a assinatura digital do arquivo de origem</label>
+        <p class="hint">Um dos arquivos tem assinatura digital. Qualquer alteração a invalida, então o app só o processa se você marcar esta opção. O arquivo gerado fica <strong>sem assinatura</strong> e não prova a assinatura original: guarde o original assinado. O original não é alterado.</p>
       </div>
 
       <details class="adv">
@@ -196,7 +201,7 @@
 <section id="tab-manual" class="panel">
   <div class="card-box guide">
     <h2>Manual de uso — PDF Old Ace</h2>
-    <p class="hint">Versão <span id="manual-version">0.12.0</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
+    <p class="hint">Versão <span id="manual-version">0.13.0</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
     <nav class="toc" aria-label="Índice do manual">
       <a href="#m-visao">1. Visão geral</a>
       <a href="#m-abrir">2. Abrir e juntar PDFs</a>
@@ -230,7 +235,7 @@
       <li>Quando há mais de um arquivo, aparece a lista <em>Arquivos reunidos</em>. Use ▲ e ▼ para mudar a ordem dos arquivos e ✕ para remover um arquivo inteiro. Atenção: ▲ e ▼ reagrupam as páginas por arquivo, desfazendo qualquer mistura de páginas que você tenha feito. O botão <em>Desfazer</em> volta ao estado anterior.</li>
       <li>Cada página mostra um número pequeno com o arquivo de origem quando há mais de um arquivo.</li>
       <li>PDF com senha de abertura: o app pede a senha. Em vários arquivos, pede uma senha por arquivo.</li>
-      <li>PDF com assinatura digital não é aceito, porque qualquer alteração a invalidaria. Use o arquivo original, sem assinatura. Em uma seleção com vários arquivos, só o assinado é ignorado, com aviso.</li>
+      <li>PDF com assinatura digital: qualquer alteração a invalida. O app abre o arquivo, mas só o processa se você marcar <em>Descartar a assinatura digital</em> em Saída; o arquivo gerado fica sem assinatura (o original não é alterado e deve ser guardado). Sem marcar, o app recusa e nada é gerado.</li>
     </ol>
 
     <h3 id="m-paginas">3. Organizar páginas</h3>
@@ -262,7 +267,7 @@
       <li><strong>O que o app faz:</strong> coloca dentro do arquivo fontes equivalentes (família Liberation, de licença livre, com as mesmas medidas de Arial, Times, Courier e Helvetica) no lugar das fontes que não estavam embutidas; retira criptografia, JavaScript, anexos e ações não permitidas; ajusta anotações e formulários; grava o perfil de cor sRGB e os metadados exigidos. A aparência das letras pode mudar um pouco. Fonte de nome incomum recebe a mais parecida e o espaçamento pode variar.</li>
       <li><strong>Páginas sem conserto:</strong> fonte composta não embutida, fonte de símbolos ou cor CMYK. Por padrão o app para e lista as páginas e o motivo. Você pode permitir (na caixa abaixo da opção, ou na pergunta que o app faz) que <em>só essas páginas</em> virem imagem (200 dpi). Nelas o texto deixa de ser selecionável e pesquisável, links e campos de formulário se perdem e o arquivo cresce.</li>
       <li><strong>Arquivo protegido:</strong> o PDF/A não admite criptografia. Se o arquivo tiver proteção (por exemplo, restrição de edição ou de cópia), o app avisa antes de prosseguir e a remove <em>no arquivo gerado</em>; o original não é alterado. Faça isso apenas com documentos que você tem o direito de alterar.</li>
-      <li><strong>Assinatura digital:</strong> o app não assina e não processa arquivo já assinado. Converta primeiro e assine depois, em outro programa. Qualquer alteração depois da assinatura, inclusive neste app, a invalida (e o PDF/A deixa de valer como foi entregue).</li>
+      <li><strong>Assinatura digital:</strong> o app não assina e só processa arquivo já assinado se você optar por descartar a assinatura (o arquivo gerado fica sem assinatura). Converta primeiro e assine depois, em outro programa. Qualquer alteração depois da assinatura, inclusive neste app, a invalida (e o PDF/A deixa de valer como foi entregue).</li>
       <li><strong>Com compactar e dividir:</strong> a conversão vem antes; cada parte da divisão é um PDF/A completo. As fontes embutidas aumentam o arquivo (da ordem de 15 KB por tipo de letra usado), o que conta para o limite de tamanho das partes.</li>
       <li><strong>Autoverificação, não validação oficial:</strong> ao terminar, o app mostra o que conferiu (fontes, perfil de cor, metadados, ausência de criptografia, scripts e anexos). Isso não substitui um validador como o veraPDF, que pode apontar problemas que o app não detecta. A palavra final é do cartório ou sistema que receber o arquivo. Também compara, página a página e em baixa resolução, o aspecto do original com o do arquivo gerado (em documentos longos, uma amostra de 30 páginas) e avisa se alguma página sair em branco ou muito diferente; e avisa quando o próprio original já tem página cujo conteúdo não pôde ser lido. A comparação não prova conformidade com o PDF/A e é pulada em arquivos muito grandes.</li>
       <li><strong>Versão do PDF/A:</strong> o app gera a parte 2, nível B. Confirme com o destino se ele aceita essa versão; se exigir outra, o app ainda não a oferece.</li>
@@ -332,7 +337,7 @@
 
     <h3 id="m-limites">12. Limites e cuidados</h3>
     <ul>
-      <li>PDF com assinatura digital não é processado.</li>
+      <li>PDF com assinatura digital só é processado se você optar por descartar a assinatura; o arquivo gerado fica sem assinatura.</li>
       <li>Formulários e links: campos de formulário e links são mantidos ao reorganizar, juntar e dividir. Exceções: links para páginas excluídas (ou para outra parte, ao dividir) são removidos; ao duplicar uma página, a cópia fica sem os campos de formulário; scripts (JavaScript) de links e campos são retirados; formulários dinâmicos (XFA) perdem a parte dinâmica. Se dois arquivos juntados tiverem campos com o mesmo nome, o segundo recebe o sufixo “_2”. Confira o preenchimento no resultado antes de usar.</li>
       <li>A compactação reduz a qualidade das imagens e não é reversível: guarde o original.</li>
       <li>PDF/A: o resultado é conferido só pela autoverificação do app (não é validação oficial); a conversão não garante a aceitação pelo cartório ou sistema de destino. Páginas convertidas em imagem perdem o texto selecionável. Não há PDF/A-1 nem PDF/A-3, nem conversão de arquivo assinado.</li>
@@ -349,7 +354,7 @@
       <dt>Não sei onde o arquivo foi salvo.</dt><dd>No navegador, procure na pasta Downloads. No Windows, use o botão <em>Mostrar na pasta</em> que aparece ao terminar.</dd>
       <dt>O app diz que há páginas que só viram PDF/A como imagem.</dt><dd>Essas páginas têm algo que o app não consegue consertar sem transformá-las em imagem (fonte composta não embutida, fonte de símbolos ou cor CMYK). Leia o motivo, decida se aceita a conversão em imagem (o texto delas deixa de ser selecionável) ou gere o arquivo de novo no programa de origem, com as fontes embutidas e em cores RGB.</dd>
       <dt>O cartório ou sistema recusou o PDF/A.</dt><dd>Anote a mensagem exata de recusa e a versão do PDF/A que ele pede (PDF/A-1, 2 ou 3). O app gera só PDF/A-2b e a autoverificação dele não é validação oficial.</dd>
-      <dt>“Possui assinatura digital”.</dt><dd>O app não altera PDFs assinados. Use o arquivo original sem assinatura.</dd>
+      <dt>“Possui assinatura digital”.</dt><dd>Qualquer alteração invalida a assinatura. Use o arquivo original sem assinatura ou marque <em>Descartar a assinatura digital</em> em Saída (o arquivo gerado fica sem assinatura; guarde o original).</dd>
       <dt>A extração está demorando.</dt><dd>PDFs escaneados exigem OCR, que é lento. Desmarque a conferência por segunda leitura, a comparação com a página e a leitura de imagens se não precisar delas.</dd>
       <dt>A página fica em branco ou a miniatura não aparece.</dt><dd>Aguarde: as miniaturas carregam aos poucos. Se persistir, tente o arquivo original ou salve novamente o PDF em outro programa.</dd>
     </dl>
@@ -360,7 +365,7 @@
 <!-- ===== Sobre ===== -->
 <section id="tab-about" class="panel">
   <div class="card-box about">
-    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.12.0</span> · © 2026 Felippe Alvarez</span></div></div>
+    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.13.0</span> · © 2026 Felippe Alvarez</span></div></div>
     <dl>
       <dt>Direitos</dt><dd>Todos os direitos reservados.</dd>
       <dt>Licença do aplicativo</dt><dd>Licença de uso proprietária, de uso restrito (minuta abaixo). Titular: Felippe Alvarez.</dd>
