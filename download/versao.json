@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "version": "0.10.0",
-  "published": "2026-11-12",
-  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.10.0/PDF-Old-Ace_0.10.0_x64-setup.exe",
+  "version": "0.13.0",
+  "published": "2026-11-30",
+  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.13.0/PDF-Old-Ace_0.13.0_x64-setup.exe",
   "size_mb": 32.9,
-  "sha256": "498679fa15dfcc5f5b48f55a22f4375d5ee8fb5aa2f8c5d8bae4efbf7157e02f",
+  "sha256": "9e59dcc0968c17278672a01cf481929c91537adbce932b8a417ad14e39b44885",
   "notes": [
-    "Windows: o botão \"Baixar e instalar agora\" (Configurações, Atualização) baixa o instalador, confere o SHA-256 publicado no site, pergunta se pode atualizar, fecha o app, instala em modo silencioso e abre o app de novo. Não atualiza durante extração ou processamento. \"Só baixar pelo navegador\" continua como alternativa.",
-    "Correção: janelas de confirmação apareciam por trás da tela de Configurações; agora aparecem na frente."
+    "**Nova opção \"Descartar a assinatura digital\".** Arquivo com assinatura digital agora abre; para processá-lo, marque a opção em Saída. O arquivo gerado fica SEM assinatura (aviso no resultado); o original nunca é alterado. Sem marcar, o app continua recusando e nada é gerado.",
+    "**Correção: miniaturas \"sem prévia\".** Páginas com padrão de preenchimento de passo gigantesco (ex.: 99999 pt, comum em PDFs de processos eletrônicos com página digitalizada) faziam o desenhador tentar reservar ~12 GB e falhar, deixando o lote inteiro de páginas sem imagem. O passo é ajustado só para o desenho (o PDF gerado não muda por isso) e, se um lote ainda falhar, o app tenta página a página.",
+    "**Correção: aviso falso de \"páginas que saem em branco\".** PDFs cujo conteúdo da página é uma referência indireta a uma lista de fluxos (válido) eram tidos como quebrados."
   ]
 }
