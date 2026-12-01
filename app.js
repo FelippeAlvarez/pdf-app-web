@@ -541,6 +541,7 @@ function refreshExt() {
   const n = $('#ext-sel-n'); if (n) n.textContent = S.sel.size;
   const n2 = $('#cv-sel-n'); if (n2) n2.textContent = S.sel.size;
   const b = $('#btn-ext-run'); if (b && !S.busy) b.disabled = !S.sources.length;
+  const bc = $('#btn-cv-run'); if (bc && !S.busy) bc.disabled = !S.sources.length;
   if (!IS_WEB && !extOutManual && S.sources.length) { const o = dirOf(S.sources[0].path); extOut = o; $('#ext-out').value = o; $('#cv-out').value = o; }
 }
 $('#btn-ext-outdir').onclick = async () => { const d = await invoke('pick_folder', {}); if (d) { extOut = d; extOutManual = true; $('#ext-out').value = d; $('#cv-out').value = d; } };
