@@ -1,14 +1,11 @@
 {
   "schema": 1,
-  "version": "0.14.0",
+  "version": "0.14.1",
   "published": "2026-12-01",
-  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.14.0/PDF-Old-Ace_0.14.0_x64-setup.exe",
+  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.14.1/PDF-Old-Ace_0.14.1_x64-setup.exe",
   "size_mb": 33.1,
-  "sha256": "affc50bb9402516eeb1b127050e57c9d9476004d81115b4a59687709dafd1a64",
+  "sha256": "97ee1c7e1c284d014c1123fba8a317e0bbc8c517bd640e68ee8c52f5df5a0db0",
   "notes": [
-    "**Novo: converter PDF para Word (.docx) e Excel (.xlsx).** Reconstrói parágrafos (com negrito, itálico, sublinhado, recuo e alinhamento) e tabelas a partir da posição do texto. No Excel, números no padrão brasileiro (1.234,56; 12,5%; (350,25); datas; R$) viram números de verdade; códigos com zeros à esquerda ficam como texto; tabelas que continuam na página seguinte com o mesmo cabeçalho viram uma só; o texto fora das tabelas vai para uma planilha própria. Cabeçalhos/rodapés repetidos e numeração de página saem. Páginas sem texto digital ou com texto ilegível (fonte sem mapeamento) são lidas por OCR. Não precisa do Word/Excel instalado (arquivos escritos diretamente em OOXML).",
-    "Limites: imagens e figuras não são incluídas; tabelas por OCR não são reconhecidas; reconstrução por estimativa (conferir com o original). Ainda não testado no Windows nem no navegador de celular.",
-    "Interface: caixa \"Converter para Word ou Excel\" (e cartão na tela inicial); linha de comando `pdfcli convert`; manual (seção 8), termos e histórico atualizados.",
-    "Testes novos: `tests/office.rs` e fixture `tabela_numeros.pdf` (tabela sem bordas com números alinhados à direita, descrição em duas linhas e cabeçalho repetido)."
+    "Correção: o botão \"Converter\" (Word/Excel) ficava desativado depois de abrir o PDF; agora é ativado como o botão de extrair."
   ]
 }
