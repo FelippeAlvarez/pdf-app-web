@@ -190,7 +190,7 @@ fieldset{border-radius:12px}
 .dropzone:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .dz-ico{width:68px;height:68px;border-radius:20px;background:var(--sel);color:var(--accent);display:grid;place-items:center;box-shadow:var(--sh1)}
 .dropzone strong{font-size:20px}
-.acards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;text-align:left}
+.acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:20px;text-align:left}
 .acard{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;padding:18px;border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--sh1);font-weight:400;line-height:1.45}
 .acard strong{font-size:16px}
 .acard span:last-child{color:var(--muted);font-size:13.5px}

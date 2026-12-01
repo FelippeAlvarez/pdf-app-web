@@ -87,6 +87,7 @@ let pendingIntent = null;
 function applyIntent(it) {
   if (!it || it === 'pages') return;
   if (it === 'compress') { const c = $('#compress'); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.focus({ preventScroll: true }); }
+  if (it === 'convert') { const d = $('#cv-box'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   if (it === 'extract') { const d = $('#ext-box'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 }
 async function onOpen(given) {
@@ -386,7 +387,7 @@ function toast(kind, text, target = '#result-org') {
 }
 function setBusy(which, on, text) {
   const b = $('#busy-' + which); b.hidden = !on; if (text) $('#busy-' + which + '-text').textContent = text;
-  S.busy = on; $('#btn-run').disabled = on || !S.entries.length; $('#btn-ext-run').disabled = on || !S.sources.length;
+  S.busy = on; $('#btn-run').disabled = on || !S.entries.length; $('#btn-ext-run').disabled = on || !S.sources.length; const cv = $('#btn-cv-run'); if (cv) cv.disabled = on || !S.sources.length;
 }
 
 function buildRequest(onOversize, rasterOk) {
@@ -507,9 +508,9 @@ $('#btn-run').onclick = () => run().catch(e => { setBusy('org', false); toast('e
 /* ---------- extrair ---------- */
 window.addEventListener('pdfapp-progress', e => { const t = $('#busy-ext-text'); if (t) t.textContent = e.detail; });
 /* Qual arquivo e quais páginas (numeração do arquivo original) serão extraídos. */
-function extTarget() {
+function extTarget(pf = 'ext') {
   if (!S.sources.length) return { err: 'Abra um PDF primeiro.' };
-  const scope = (document.querySelector('input[name=ext-scope]:checked') || {}).value || 'all';
+  const scope = (document.querySelector(`input[name=${pf}-scope]:checked`) || {}).value || 'all';
   const selEntries = S.entries.filter(e => S.sel.has(e.id));
   let si = 0;
   if (scope === 'sel') {
@@ -525,7 +526,7 @@ function extTarget() {
     si = srcs[0];
   }
   if (scope === 'range') {
-    const t = $('#ext-range').value.trim();
+    const t = $('#' + pf + '-range').value.trim();
     if (!t) return { err: 'Digite o intervalo, por exemplo 1-120, 450-470.' };
     return { si, pages: t };
   }
@@ -538,12 +539,14 @@ function toRanges(nums) {
 }
 function refreshExt() {
   const n = $('#ext-sel-n'); if (n) n.textContent = S.sel.size;
+  const n2 = $('#cv-sel-n'); if (n2) n2.textContent = S.sel.size;
   const b = $('#btn-ext-run'); if (b && !S.busy) b.disabled = !S.sources.length;
-  if (!IS_WEB && !extOutManual && S.sources.length) { const o = dirOf(S.sources[0].path); extOut = o; $('#ext-out').value = o; }
+  if (!IS_WEB && !extOutManual && S.sources.length) { const o = dirOf(S.sources[0].path); extOut = o; $('#ext-out').value = o; $('#cv-out').value = o; }
 }
-$('#btn-ext-outdir').onclick = async () => { const d = await invoke('pick_folder', {}); if (d) { extOut = d; extOutManual = true; $('#ext-out').value = d; } };
+$('#btn-ext-outdir').onclick = async () => { const d = await invoke('pick_folder', {}); if (d) { extOut = d; extOutManual = true; $('#ext-out').value = d; $('#cv-out').value = d; } };
+$('#btn-cv-outdir').onclick = $('#btn-ext-outdir').onclick;
 $('#ext-verify').addEventListener('change', () => { $('#ext-verify-all').disabled = !$('#ext-verify').checked; if (!$('#ext-verify').checked) $('#ext-verify-all').checked = false; });
-if (IS_WEB) { $('#ext-threads-box').hidden = true; $('#btn-ext-cancel').hidden = true; }
+if (IS_WEB) { $('#ext-threads-box').hidden = true; $('#btn-ext-cancel').hidden = true; $('#btn-cv-cancel').hidden = true; }
 const fmtDur = (s) => { s = Math.max(0, Math.round(s)); if (s < 90) return s + ' s'; const m = Math.round(s / 60); return m < 90 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
 $('#btn-ext-cancel').onclick = async () => { $('#btn-ext-cancel').disabled = true; $('#busy-ext-text').textContent = 'Cancelando…'; try { await api('extract_cancel', {}); } catch (_) { /* nada a cancelar */ } };
 $('#btn-ext-run').onclick = async () => {
@@ -571,6 +574,44 @@ $('#btn-ext-run').onclick = async () => {
     clearInterval(extPoll); setBusy('ext', false); showExt(r);
   } catch (e) { clearInterval(extPoll); setBusy('ext', false); toast('err', errMsg(e), '#result-ext'); }
 };
+
+/* ---------- converter para Word / Excel ---------- */
+let cvPoll = null;
+$('#btn-cv-cancel').onclick = async () => { $('#btn-cv-cancel').disabled = true; $('#busy-cv-text').textContent = 'Cancelando…'; try { await api('extract_cancel', {}); } catch (_) { /* nada a cancelar */ } };
+$('#btn-cv-run').onclick = async () => {
+  const tg = extTarget('cv'); if (tg.err) { toast('err', tg.err, '#result-cv'); return; }
+  const kind = (document.querySelector('input[name=cv-kind]:checked') || {}).value || 'docx';
+  const src = S.sources[tg.si];
+  setBusy('cv', true); $('#result-cv').innerHTML = ''; $('#btn-cv-cancel').disabled = false;
+  { const bar = $('#busy-cv .bar'); if (bar) { bar.classList.remove('det'); bar.style.removeProperty('--p'); } }
+  const t0 = Date.now();
+  if (!IS_WEB) {
+    cvPoll = setInterval(async () => {
+      try {
+        const p = await api('extract_progress', {});
+        if (p && p.total > 0) {
+          const el = (Date.now() - t0) / 1000, eta = p.done > 0 ? el / p.done * (p.total - p.done) : null;
+          const bar = $('#busy-cv .bar'); if (bar) { bar.classList.add('det'); bar.style.setProperty('--p', Math.round(100 * p.done / p.total) + '%'); }
+          $('#busy-cv-text').textContent = `Convertendo: ${Math.min(p.done, p.total)} de ${p.total} (${Math.round(100 * Math.min(p.done, p.total) / p.total)}%)` + (eta != null && p.done < p.total ? ` — restam cerca de ${fmtDur(eta)}` : '');
+        }
+      } catch (_) { /* andamento é só informativo */ }
+    }, 700);
+  }
+  try {
+    const r = await api('convert', { path: src.path, password: src.password, kind, force_ocr: $('#cv-force').checked, pages: tg.pages || null, out_dir: extOut || dirOf(src.path), tesseract_dir: null });
+    clearInterval(cvPoll); setBusy('cv', false); showConv(r, kind);
+  } catch (e) { clearInterval(cvPoll); setBusy('cv', false); toast('err', errMsg(e), '#result-cv'); }
+};
+function showConv(r, kind) {
+  const st = (b, l) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`;
+  const notes = (r.notes || []).map(n => `<div class="msg warn">${esc(n)}</div>`).join('');
+  const what = kind === 'docx' ? 'Word (.docx)' : 'Excel (.xlsx)';
+  $('#result-cv').innerHTML = `<div class="done-card"><div class="done-head"><span class="done-ok">${CHECK}</span><div><strong>Concluído — ${what}.</strong><div class="muted">${r.pages} página(s) convertida(s); ${r.tables} tabela(s) reconhecida(s); ${r.ocr_pages} por OCR.</div></div></div>` +
+    `<div class="stats">${st(r.pages, 'páginas')}${st(r.tables, 'tabelas')}${st(r.ocr_pages, 'por OCR')}</div></div>${notes}` +
+    `<table><thead><tr><th>Arquivo</th><th>Tamanho</th></tr></thead><tbody><tr><td>${esc(r.file.name)}</td><td>${mb(r.file.bytes)}</td></tr></tbody></table><p><button id="btn-reveal3">Mostrar na pasta</button></p><div id="out-cv">${outputButtons([r.file])}</div>`;
+  $('#btn-reveal3').onclick = () => invoke('reveal', { path: r.file.path }).catch(() => { });
+  wireOutputButtons($('#out-cv'), [r.file]);
+}
 // ---- padrões de alerta (editáveis; guardados no aparelho)
 let defaultPatterns = '';
 const PAT_KEY = 'oldace.patterns';

@@ -84,6 +84,7 @@
           <button type="button" class="acard" data-intent="pages"><span class="ac-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="10" height="13" rx="2"/><path d="M8 20h10a2 2 0 002-2V8"/></svg></span><strong>Organizar páginas</strong><span>Exclua, gire e reordene páginas. Junte vários PDFs em um só.</span></button>
           <button type="button" class="acard" data-intent="compress"><span class="ac-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></span><strong>Comprimir e dividir</strong><span>Reduza o tamanho, divida por megabytes por parte e converta para PDF/A.</span></button>
           <button type="button" class="acard" data-intent="extract"><span class="ac-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><strong>Extrair para IA</strong><span>Texto com OCR, alertas de instruções ocultas e cabeçalho de integridade.</span></button>
+          <button type="button" class="acard" data-intent="convert"><span class="ac-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 14h8M8 17h5"/></svg></span><strong>Converter para Word/Excel</strong><span>Gera um arquivo editável (.docx ou .xlsx) com texto, parágrafos e tabelas.</span></button>
         </div>
       </div>
       <div id="grid" class="grid" aria-label="Páginas do documento"></div>
@@ -141,6 +142,29 @@
       <button id="btn-run" class="primary big" disabled>Processar</button>
       <div id="busy-org" class="busy" hidden><div class="bar"></div><span id="busy-org-text">Processando…</span></div>
       <div id="result-org" class="result" aria-live="polite"></div>
+      <details id="cv-box" class="extbox">
+        <summary><strong>Converter para Word ou Excel</strong></summary>
+        <p class="hint">Cria um arquivo editável a partir do PDF: <strong>Word (.docx)</strong> com parágrafos, negrito e tabelas, ou <strong>Excel (.xlsx)</strong> com as tabelas em células (números, percentuais, datas e valores em R$ viram números de verdade). A conversão é uma reconstrução feita pela posição do texto: não é idêntica ao PDF, e imagens não são incluídas. Funciona off-line.</p>
+        <fieldset>
+          <legend>Formato</legend>
+          <label class="check"><input type="radio" name="cv-kind" value="docx" checked> Word (.docx) — texto editável, com tabelas</label>
+          <label class="check"><input type="radio" name="cv-kind" value="xlsx"> Excel (.xlsx) — tabelas e números em planilha</label>
+        </fieldset>
+        <fieldset>
+          <legend>Quais páginas</legend>
+          <label class="check"><input type="radio" name="cv-scope" value="all" checked> Todas as páginas do arquivo</label>
+          <label class="check"><input type="radio" name="cv-scope" value="sel"> Só as páginas selecionadas na grade (<span id="cv-sel-n">0</span>)</label>
+          <label class="check"><input type="radio" name="cv-scope" value="range"> Intervalo: <input id="cv-range" class="rng" placeholder="1-10, 15" aria-label="Intervalo de páginas para converter"></label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="cv-force"> Forçar OCR em todas as páginas (ignora o texto digital; mais lento)</label>
+        <p class="hint">Páginas escaneadas (sem texto digital) são lidas por OCR, que pode errar letras e números, e não reconhece tabelas. Confira sempre o resultado com o PDF original.</p>
+        <label class="field">Pasta de saída
+          <div class="row"><input id="cv-out" readonly placeholder="Mesma pasta do PDF"><button id="btn-cv-outdir" type="button">Escolher…</button></div>
+        </label>
+        <button id="btn-cv-run" class="primary big" disabled>Converter</button>
+        <div id="busy-cv" class="busy" hidden><div class="bar"></div><span id="busy-cv-text">Convertendo…</span> <button id="btn-cv-cancel" type="button">Cancelar</button></div>
+        <div id="result-cv" class="result" aria-live="polite"></div>
+      </details>
       <details id="ext-box" class="extbox">
         <summary><strong>Extrair texto para IA</strong></summary>
         <p class="hint">Gera um arquivo com o texto do PDF, página por página, com relatório de integridade, conteúdo oculto, imagens e alertas. Funciona off-line. O texto do documento é sempre tratado como dado, nunca como comando.</p>
@@ -201,7 +225,7 @@
 <section id="tab-manual" class="panel">
   <div class="card-box guide">
     <h2>Manual de uso — PDF Old Ace</h2>
-    <p class="hint">Versão <span id="manual-version">0.13.0</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
+    <p class="hint">Versão <span id="manual-version">0.14.0</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
     <nav class="toc" aria-label="Índice do manual">
       <a href="#m-visao">1. Visão geral</a>
       <a href="#m-abrir">2. Abrir e juntar PDFs</a>
@@ -210,23 +234,25 @@
       <a href="#m-pdfa">5. Converter para PDF/A</a>
       <a href="#m-saida">6. Nome e pasta dos arquivos</a>
       <a href="#m-ext">7. Extrair texto para IA</a>
-      <a href="#m-alertas">8. Alertas e conteúdo oculto</a>
-      <a href="#m-cores">9. Cores</a>
-      <a href="#m-instalar">10. Instalar e usar sem internet</a>
-      <a href="#m-atalhos">11. Atalhos</a>
-      <a href="#m-limites">12. Limites e cuidados</a>
-      <a href="#m-problemas">13. Problemas comuns</a>
+      <a href="#m-conv">8. Converter para Word ou Excel</a>
+      <a href="#m-alertas">9. Alertas e conteúdo oculto</a>
+      <a href="#m-cores">10. Cores</a>
+      <a href="#m-instalar">11. Instalar e usar sem internet</a>
+      <a href="#m-atalhos">12. Atalhos</a>
+      <a href="#m-limites">13. Limites e cuidados</a>
+      <a href="#m-problemas">14. Problemas comuns</a>
     </nav>
 
     <h3 id="m-visao">1. Visão geral</h3>
-    <p>O PDF Old Ace faz quatro coisas, sempre no próprio aparelho, sem enviar arquivos para a internet:</p>
+    <p>O PDF Old Ace faz cinco coisas, sempre no próprio aparelho, sem enviar arquivos para a internet:</p>
     <ul>
       <li><strong>Organizar:</strong> girar, excluir, duplicar, reordenar páginas e juntar vários PDFs.</li>
       <li><strong>Compactar:</strong> reduzir o tamanho do arquivo.</li>
       <li><strong>Dividir:</strong> separar em partes de até um tamanho máximo (pode ser combinado com a compactação).</li>
       <li><strong>Extrair texto para IA:</strong> gerar um arquivo de texto (.md, .txt, .json) com relatório de integridade, conteúdo oculto, imagens e alertas.</li>
+      <li><strong>Converter para Word ou Excel:</strong> gerar um arquivo editável (.docx ou .xlsx) a partir do PDF.</li>
     </ul>
-    <p>O arquivo original nunca é alterado: o resultado é sempre gravado como um arquivo novo. O app <strong>não</strong> assina e não converte para Word ou Excel (converte para PDF/A, ver seção 5).</p>
+    <p>O arquivo original nunca é alterado: o resultado é sempre gravado como um arquivo novo. O app <strong>não</strong> assina e <strong>não</strong> converte Word ou Excel para PDF (converte PDF para Word e Excel, seção 8, e para PDF/A, seção 5).</p>
 
     <h3 id="m-abrir">2. Abrir e juntar PDFs</h3>
     <ol>
@@ -310,23 +336,32 @@
     <p>Imagens aparecem como <code>[IMAGEM p.X – conteúdo não extraído]</code>, salvo se a leitura de imagens por OCR estiver marcada. Trechos ilegíveis ficam marcados e nunca são completados.</p>
     <p><strong>Antes de usar o resultado:</strong> em PDFs escaneados o texto vem de OCR e pode errar. Confira números, datas, valores, CPF/CNPJ e nomes no PDF original.</p>
 
-    <h3 id="m-alertas">8. Alertas e conteúdo oculto</h3>
+    <h3 id="m-conv">8. Converter para Word ou Excel</h3>
+    <ol>
+      <li>Abra o PDF e use o quadro <em>Converter para Word ou Excel</em> (ou o cartão da tela inicial).</li>
+      <li>Escolha o formato: <strong>Word (.docx)</strong>, com parágrafos, negrito, itálico, sublinhado e tabelas; ou <strong>Excel (.xlsx)</strong>, com uma planilha por tabela (tabelas que continuam na página seguinte, com o mesmo cabeçalho, viram uma só) e uma planilha com o texto que ficou fora das tabelas.</li>
+      <li>Escolha as páginas (todas, as selecionadas na grade ou um intervalo) e toque em <em>Converter</em>.</li>
+    </ol>
+    <p><strong>Como funciona:</strong> o app não “abre” o PDF como um Word: ele reconstrói a estrutura a partir da posição do texto na página (linhas, colunas, parágrafos). Números no padrão brasileiro (1.234,56; 12,5%; (350,25); 11/03/2024; R$) viram números de verdade no Excel; códigos com zeros à esquerda (como 0001) ficam como texto. Numeração de página e cabeçalhos/rodapés repetidos são retirados. Páginas sem texto digital, ou com texto ilegível, são lidas por OCR.</p>
+    <p><strong>Limites e cuidados:</strong> a reconstrução é uma estimativa e pode errar, principalmente em tabelas sem linhas, colunas coladas, texto em várias colunas e formulários; o layout não fica idêntico ao PDF. Imagens, figuras, assinaturas e carimbos <strong>não</strong> são incluídos. Páginas lidas por OCR podem ter erros em letras e números e não têm tabelas reconhecidas. Confira sempre o resultado com o PDF original, especialmente valores, datas e nomes, antes de usar. O Word gerado não usa o timbre nem a formatação do seu escritório.</p>
+
+    <h3 id="m-alertas">9. Alertas e conteúdo oculto</h3>
     <p>Alguns documentos trazem frases escritas para influenciar sistemas de IA (por exemplo, pedindo para ignorar instruções anteriores). O app procura esse tipo de frase e lista cada ocorrência com a página, a frase completa, a regra acionada e a gravidade (alta, média ou baixa). Texto invisível (branco, minúsculo, fora da página ou em camada desligada) tem a gravidade elevada.</p>
     <p>A varredura de conteúdo oculto examina metadados, anotações, campos de formulário, anexos, JavaScript, camadas e links.</p>
     <p><strong>Editar as regras:</strong> em <em>Padrões de alerta</em>, uma regra por linha, no formato <code>gravidade⇥identificador⇥expressão</code> (⇥ é a tecla Tab; gravidade: alta, media ou baixa). A comparação ignora maiúsculas e acentos e vale por palavra inteira. É possível restaurar o padrão, salvar a lista em arquivo e carregar de arquivo. A lista fica salva neste aparelho.</p>
     <p>Os alertas são heurísticos: podem apontar frase comum por engano e podem deixar passar redação diferente do esperado. Trate-os como aviso para olhar o documento, não como prova.</p>
 
-    <h3 id="m-cores">9. Cores</h3>
+    <h3 id="m-cores">10. Cores</h3>
     <p>Toque na engrenagem (canto superior direito) para abrir as <em>Configurações</em>. Escolha uma paleta: <em>Automático</em> (segue o tema claro ou escuro do aparelho), paletas claras, escuras ou de alto contraste. Cada botão mostra as cores da própria paleta. A escolha fica salva só neste aparelho. Avisos, erros e confirmações mantêm cores próprias em todas as paletas.</p>
 
-    <h3 id="m-instalar">10. Instalar e usar sem internet</h3>
+    <h3 id="m-instalar">11. Instalar e usar sem internet</h3>
     <ul>
       <li><strong>Windows:</strong> instale pelo instalador do programa. Funciona sem internet.</li>
       <li><strong>Navegador:</strong> abra o endereço do site uma vez com internet. Instale pelo botão <em>Instalar</em> (ou pelo menu do navegador, “Adicionar à tela inicial” / “Instalar app”). Depois disso o app abre e funciona sem conexão, inclusive o OCR.</li>
       <li><strong>Atualização:</strong> no Windows, o app avisa (ao abrir, se você deixar ligado, ou em Configurações, Atualização) quando há versão nova; o botão <em>Baixar e instalar agora</em> baixa o instalador, confere o código de verificação (SHA-256), fecha o app, instala a versão nova e abre o app de novo, depois de perguntar se você quer atualizar; ele não atualiza durante uma extração ou um processamento. O botão <em>Só baixar pelo navegador</em> é a alternativa se algo falhar (o Windows pode avisar “editor desconhecido”). Cada pessoa precisa clicar, mas não precisa executar o instalador à mão. A versão do navegador se atualiza sozinha quando há internet; pode ser preciso fechar e abrir o app, ou recarregar a página duas vezes, para ver a versão nova.</li>
     </ul>
 
-    <h3 id="m-atalhos">11. Atalhos (teclado, na aba Organizar)</h3>
+    <h3 id="m-atalhos">12. Atalhos (teclado, na aba Organizar)</h3>
     <table class="keys">
       <tr><td>Delete</td><td>Excluir as páginas selecionadas</td></tr>
       <tr><td>R / L</td><td>Girar à direita / à esquerda</td></tr>
@@ -335,19 +370,20 @@
       <tr><td>Ctrl ou Shift + clique</td><td>Selecionar várias / intervalo</td></tr>
     </table>
 
-    <h3 id="m-limites">12. Limites e cuidados</h3>
+    <h3 id="m-limites">13. Limites e cuidados</h3>
     <ul>
       <li>PDF com assinatura digital só é processado se você optar por descartar a assinatura; o arquivo gerado fica sem assinatura.</li>
       <li>Formulários e links: campos de formulário e links são mantidos ao reorganizar, juntar e dividir. Exceções: links para páginas excluídas (ou para outra parte, ao dividir) são removidos; ao duplicar uma página, a cópia fica sem os campos de formulário; scripts (JavaScript) de links e campos são retirados; formulários dinâmicos (XFA) perdem a parte dinâmica. Se dois arquivos juntados tiverem campos com o mesmo nome, o segundo recebe o sufixo “_2”. Confira o preenchimento no resultado antes de usar.</li>
       <li>A compactação reduz a qualidade das imagens e não é reversível: guarde o original.</li>
       <li>PDF/A: o resultado é conferido só pela autoverificação do app (não é validação oficial); a conversão não garante a aceitação pelo cartório ou sistema de destino. Páginas convertidas em imagem perdem o texto selecionável. Não há PDF/A-1 nem PDF/A-3, nem conversão de arquivo assinado.</li>
+      <li>A conversão para Word e Excel reconstrói tabelas e parágrafos por estimativa e não inclui imagens; confira o resultado com o PDF original.</li>
       <li>A extração de texto trata colunas, tabelas e hifenização por heurísticas; revise documentos com colunas ou tabelas. Parágrafos que atravessam páginas não são unidos.</li>
       <li>OCR erra, sobretudo em digitalização ruim, manuscrito e carimbos. A conferência de números ajuda, mas não elimina o erro.</li>
       <li>PDFs muito grandes ou com muitas páginas podem esgotar a memória do navegador, principalmente no celular. Se isso ocorrer, divida o arquivo antes ou use a versão do Windows.</li>
       <li>Os arquivos .md/.txt/.json contêm o texto integral do documento. Antes de enviá-los a qualquer serviço de IA, confirme que você pode compartilhar aquele conteúdo.</li>
     </ul>
 
-    <h3 id="m-problemas">13. Problemas comuns</h3>
+    <h3 id="m-problemas">14. Problemas comuns</h3>
     <dl class="faq">
       <dt>O app mostra a versão antiga.</dt><dd>Recarregue a página duas vezes ou feche e reabra o app instalado.</dd>
       <dt>Não consigo arrastar páginas no celular.</dt><dd>Segure a página por meio segundo antes de arrastar. Se o aparelho rolar a tela em vez disso, use ◀ Mover, Mover ▶ ou Mover para….</dd>
@@ -365,7 +401,7 @@
 <!-- ===== Sobre ===== -->
 <section id="tab-about" class="panel">
   <div class="card-box about">
-    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.13.0</span> · © 2026 Felippe Alvarez</span></div></div>
+    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.14.0</span> · © 2026 Felippe Alvarez</span></div></div>
     <dl>
       <dt>Direitos</dt><dd>Todos os direitos reservados.</dd>
       <dt>Licença do aplicativo</dt><dd>Licença de uso proprietária, de uso restrito (minuta abaixo). Titular: Felippe Alvarez.</dd>
@@ -381,7 +417,7 @@
         <li><strong>Restrições.</strong> Sem autorização prévia e escrita do Titular, é vedado: (a) copiar o Programa, salvo para as cópias necessárias ao uso e para segurança; (b) distribuir, publicar, vender, alugar, emprestar ou sublicenciar o Programa, o instalador ou o link de acesso a terceiros não autorizados; (c) modificar o Programa ou criar obras derivadas; (d) realizar engenharia reversa, descompilar ou desmontar o Programa, exceto nas hipóteses em que a lei não permite vedar; (e) remover ou alterar avisos de copyright, licença ou autoria.</li>
         <li><strong>Componentes de terceiros.</strong> O Programa utiliza componentes de terceiros, regidos por suas próprias licenças, listadas em “Licenças de terceiros” (aba Sobre). Esta licença não altera esses termos, nem concede direitos sobre tais componentes além dos que as respectivas licenças já concedem.</li>
         <li><strong>Documentos e dados.</strong> O Programa processa os arquivos no próprio aparelho e não os envia a servidores do Titular. O usuário é responsável por ter autorização para tratar os documentos que processa, inclusive os que contenham dados pessoais ou sigilosos, e por proteger os arquivos gerados.</li>
-        <li><strong>Resultados.</strong> O resultado de compactação, organização e, principalmente, de extração de texto e de OCR pode conter erros ou omissões. O usuário deve conferir os resultados com os documentos originais antes de utilizá-los. Os alertas e a varredura de conteúdo oculto são heurísticos e não garantem a ausência de conteúdo malicioso.</li>
+        <li><strong>Resultados.</strong> O resultado de compactação, organização e, principalmente, de extração de texto, de conversão para Word ou Excel e de OCR pode conter erros ou omissões. O usuário deve conferir os resultados com os documentos originais antes de utilizá-los. Os alertas e a varredura de conteúdo oculto são heurísticos e não garantem a ausência de conteúdo malicioso.</li>
         <li><strong>Ausência de garantia e responsabilidade.</strong> O Programa é fornecido “no estado em que se encontra”, sem garantias de qualquer espécie, expressas ou implícitas, nos limites da lei. Nos limites da lei, o Titular não responde por danos indiretos, lucros cessantes ou perda de dados decorrentes do uso ou da impossibilidade de uso do Programa.</li>
         <li><strong>Atualizações e suporte.</strong> O Titular não tem obrigação de fornecer atualizações, correções ou suporte, e pode alterar ou descontinuar o Programa a qualquer momento.</li>
         <li><strong>Vigência e extinção.</strong> Esta licença vigora por prazo indeterminado e pode ser revogada pelo Titular a qualquer tempo, mediante aviso ao usuário. O descumprimento destes termos a extingue automaticamente. Extinta a licença, o usuário deve cessar o uso e apagar as cópias do Programa.</li>
@@ -392,8 +428,8 @@
     <details class="manual">
       <summary><strong>Termos de uso</strong> <span class="pending">minuta — revisar antes de distribuir</span></summary>
       <ol>
-        <li>O PDF Old Ace é uma ferramenta de apoio para organizar, compactar, dividir e extrair texto de arquivos PDF. Destina-se ao uso interno da equipe.</li>
-        <li>O resultado da extração pode conter erros, principalmente em PDFs escaneados (OCR). O usuário deve conferir números, datas, valores, nomes e documentos de identificação no PDF original antes de usar.</li>
+        <li>O PDF Old Ace é uma ferramenta de apoio para organizar, compactar, dividir, extrair texto e converter para Word ou Excel arquivos PDF. Destina-se ao uso interno da equipe.</li>
+        <li>O resultado da extração e da conversão para Word ou Excel é uma reconstrução e pode conter erros, principalmente em PDFs escaneados (OCR). O usuário deve conferir números, datas, valores, nomes e documentos de identificação no PDF original antes de usar.</li>
         <li>Os alertas e a varredura de conteúdo oculto são heurísticos e não garantem a ausência de conteúdo malicioso ou de instruções dirigidas a sistemas de IA.</li>
         <li>O usuário é responsável por ter autorização para tratar os documentos que processa, inclusive os que contenham dados pessoais ou sigilosos.</li>
         <li>O programa é fornecido sem garantias de qualquer espécie, nos limites da lei.</li>
@@ -413,6 +449,9 @@
     <details class="manual">
       <summary><strong>Histórico de versões</strong></summary>
       <p class="hint">Critério: MAJOR.MINOR.PATCH. O primeiro número fica em 0 durante os testes; o segundo sobe com função nova; o terceiro, com correções e ajustes. Toda entrega publicada sobe a versão.</p>
+      <p><strong>0.14.0</strong> — Converter PDF para Word (.docx) e Excel (.xlsx): parágrafos, negrito, tabelas e números em formato brasileiro reconhecidos pela posição do texto; páginas sem texto digital lidas por OCR; imagens não incluídas.</p>
+      <p><strong>0.13.0</strong> — opção de descartar a assinatura digital; correção das miniaturas “sem prévia” e do aviso falso de páginas em branco.</p>
+      <p><strong>0.12.1</strong> — correção do aviso “páginas excedem o limite” em PDFs com recursos compartilhados; compactação reduz mais.</p>
       <p><strong>0.12.0</strong> — Novo visual: tela inicial com área para soltar PDFs e cartões de ação; ícones no lugar de símbolos; miniaturas com sombra de papel e número em destaque; resultado com números e barra de economia; barra de andamento com porcentagem na extração; aba Sobre mais enxuta; cores padrão revistas (claro e escuro). As paletas escolhidas continuam valendo.</p>
       <p><strong>0.11.1</strong> — Correção visual na imagem de prévia do link (F vermelho no nome).</p>
       <p><strong>0.11.0</strong> — Link do app para compartilhar (aba Sobre) e prévia com imagem ao enviar o link por WhatsApp e redes.</p>

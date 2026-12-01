@@ -165,6 +165,31 @@
     return { files: out, pages: fin.pages, digital: fin.digital, ocr: fin.ocr, empty: fin.empty, divergent_numbers: fin.divergent_numbers, mean_conf: fin.mean_conf, alerts: fin.alerts, alert_items: fin.alert_items, pattern_errors: fin.pattern_errors, images: fin.images, hidden_blocks: fin.hidden_blocks };
   }
 
+  async function convertOffice(r) {
+    lastOut = []; pendingSave = [];
+    const key = r.path;
+    const opts = { force_ocr: !!r.force_ocr, pages: r.pages || null };
+    const plan = await call('cplan', { key, opts });
+    const ocr = {};
+    if (plan.requests.length) {
+      const w = await getOcr();
+      let done = 0; const total = plan.requests.length;
+      for (const q of plan.requests) {
+        progress(`OCR: página ${q.page} — ${done + 1} de ${total}`);
+        const buf = await call('page_png', { key, page: q.page, dpi: q.dpi });
+        const res = await w.recognize(new Blob([buf], { type: 'image/png' }), {}, { tsv: true });
+        ocr[q.key] = res.data.tsv || '';
+        done++;
+      }
+    }
+    progress('Montando o arquivo…');
+    const fin = await call('cfinish', { key, opts, ocr, kind: r.kind, title: stemOf(key) });
+    const bin = Uint8Array.from(atob(fin.b64), c => c.charCodeAt(0));
+    const mime = r.kind === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const n = await saveFile(r.out_dir, stemOf(key).replace(/_OldAce$/i, '') + '_OldAce.' + r.kind, bin, mime);
+    return { file: { name: n, path: n, first_page: 1, last_page: fin.pages, bytes: bin.length, oversize: false }, pages: fin.pages, tables: fin.tables, ocr_pages: fin.ocr_pages, notes: fin.notes };
+  }
+
   async function processReq(r) {
     lastOut = []; pendingSave = [];
     const keys = r.sources.map(s => s.path);
@@ -184,6 +209,7 @@
     thumbnails: (p) => call('thumbs', { key: p.path, from: p.from, count: p.count, dpi: p.dpi }),
     process: processReq,
     extract,
+    convert: convertOffice,
     default_patterns: () => call('default_patterns', {}),
   };
   window.__TAURI__ = {

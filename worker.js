@@ -28,6 +28,8 @@ self.onmessage = async (ev) => {
       case 'thumbs': out = JSON.parse(docs.get(a.key).doc.thumbnails(a.from, a.count, a.dpi)); break;
       case 'page_png': { const u = docs.get(a.key).doc.page_png(a.page, a.dpi); out = u.buffer; transfer = [u.buffer]; break; }
       case 'plan': out = JSON.parse(docs.get(a.key).doc.extract_plan(JSON.stringify(a.opts))); break;
+      case 'cplan': out = JSON.parse(docs.get(a.key).doc.convert_plan(JSON.stringify(a.opts))); break;
+      case 'cfinish': out = JSON.parse(docs.get(a.key).doc.convert_finish(JSON.stringify(a.opts), JSON.stringify(a.ocr), a.kind, a.title)); break;
       case 'finish': out = JSON.parse(docs.get(a.key).doc.extract_finish(JSON.stringify(a.opts), JSON.stringify(a.ocr), a.title)); break;
       case 'process': {
         const srcs = a.keys.map(k => docs.get(k).bytes);
