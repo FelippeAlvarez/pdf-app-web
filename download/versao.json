@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "version": "0.14.1",
-  "published": "2026-12-01",
-  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.14.1/PDF-Old-Ace_0.14.1_x64-setup.exe",
+  "version": "0.14.2",
+  "published": "2026-12-02",
+  "url": "https://github.com/FelippeAlvarez/pdf-app-web/releases/download/v0.14.2/PDF-Old-Ace_0.14.2_x64-setup.exe",
   "size_mb": 33.1,
-  "sha256": "97ee1c7e1c284d014c1123fba8a317e0bbc8c517bd640e68ee8c52f5df5a0db0",
+  "sha256": "21eaf7178281a723ec5c5ddbb87c74d202834a4dc597aafe7ab1579ae30688ad",
   "notes": [
-    "Correção: o botão \"Converter\" (Word/Excel) ficava desativado depois de abrir o PDF; agora é ativado como o botão de extrair."
+    "Word: parágrafo cortado pela virada de página é juntado de novo (termina sem pontuação final e a página seguinte continua em minúscula, inclusive palavra hifenizada). Nova opção \"Páginas no Word\": automático (uma página do PDF por página do Word quando todas as páginas vêm de OCR; senão texto corrido), sempre uma página por página, ou texto corrido. Linha de comando: `--paginas-word auto|yes|no`.",
+    "Versão web/celular: o botão \"Mostrar na pasta\" (que não faz nada no navegador) deixa de aparecer; no Windows continua."
   ]
 }
