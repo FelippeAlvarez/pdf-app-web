@@ -156,6 +156,13 @@
           <label class="check"><input type="radio" name="cv-scope" value="sel"> Só as páginas selecionadas na grade (<span id="cv-sel-n">0</span>)</label>
           <label class="check"><input type="radio" name="cv-scope" value="range"> Intervalo: <input id="cv-range" class="rng" placeholder="1-10, 15" aria-label="Intervalo de páginas para converter"></label>
         </fieldset>
+        <label class="field" id="cv-keep-box">Páginas no Word
+          <select id="cv-keep" aria-label="Páginas no Word">
+            <option value="auto" selected>Automático (uma página do PDF por página do Word se tudo for OCR; senão, texto corrido)</option>
+            <option value="yes">Sempre uma página do PDF por página do Word</option>
+            <option value="no">Texto corrido (junta parágrafos cortados entre páginas)</option>
+          </select>
+        </label>
         <label class="check"><input type="checkbox" id="cv-force"> Forçar OCR em todas as páginas (ignora o texto digital; mais lento)</label>
         <p class="hint">Páginas escaneadas (sem texto digital) são lidas por OCR, que pode errar letras e números, e não reconhece tabelas. Confira sempre o resultado com o PDF original.</p>
         <label class="field">Pasta de saída
@@ -225,7 +232,7 @@
 <section id="tab-manual" class="panel">
   <div class="card-box guide">
     <h2>Manual de uso — PDF Old Ace</h2>
-    <p class="hint">Versão <span id="manual-version">0.14.1</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
+    <p class="hint">Versão <span id="manual-version">0.14.2</span>. Este manual descreve o que o aplicativo faz hoje, inclusive seus limites.</p>
     <nav class="toc" aria-label="Índice do manual">
       <a href="#m-visao">1. Visão geral</a>
       <a href="#m-abrir">2. Abrir e juntar PDFs</a>
@@ -342,6 +349,7 @@
       <li>Escolha o formato: <strong>Word (.docx)</strong>, com parágrafos, negrito, itálico, sublinhado e tabelas; ou <strong>Excel (.xlsx)</strong>, com uma planilha por tabela (tabelas que continuam na página seguinte, com o mesmo cabeçalho, viram uma só) e uma planilha com o texto que ficou fora das tabelas.</li>
       <li>Escolha as páginas (todas, as selecionadas na grade ou um intervalo) e toque em <em>Converter</em>.</li>
     </ol>
+    <p><strong>Páginas no Word:</strong> por padrão (automático), se todas as páginas foram lidas por OCR o Word sai com uma página para cada página do PDF, o que facilita conferir com o original; nos demais casos o texto sai corrido e um parágrafo cortado pela virada de página é juntado de novo (é uma estimativa: pode errar em listas e títulos sem ponto final). Você pode escolher a opção na caixa “Páginas no Word”.</p>
     <p><strong>Como funciona:</strong> o app não “abre” o PDF como um Word: ele reconstrói a estrutura a partir da posição do texto na página (linhas, colunas, parágrafos). Números no padrão brasileiro (1.234,56; 12,5%; (350,25); 11/03/2024; R$) viram números de verdade no Excel; códigos com zeros à esquerda (como 0001) ficam como texto. Numeração de página e cabeçalhos/rodapés repetidos são retirados. Páginas sem texto digital, ou com texto ilegível, são lidas por OCR.</p>
     <p><strong>Limites e cuidados:</strong> a reconstrução é uma estimativa e pode errar, principalmente em tabelas sem linhas, colunas coladas, texto em várias colunas e formulários; o layout não fica idêntico ao PDF. Imagens, figuras, assinaturas e carimbos <strong>não</strong> são incluídos. Páginas lidas por OCR podem ter erros em letras e números e não têm tabelas reconhecidas. Confira sempre o resultado com o PDF original, especialmente valores, datas e nomes, antes de usar. O Word gerado não usa o timbre nem a formatação do seu escritório.</p>
 
@@ -401,7 +409,7 @@
 <!-- ===== Sobre ===== -->
 <section id="tab-about" class="panel">
   <div class="card-box about">
-    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.14.1</span> · © 2026 Felippe Alvarez</span></div></div>
+    <div class="about-head"><img class="app-icon" src="icon.png" width="58" height="58" alt=""><div><h2 class="brand-h"><span class="brand" aria-label="PDF Old Ace"><span class="b-pd">PD</span><span class="b-f">F Old Ace</span></span></h2><span class="muted">Versão <span id="app-version">0.14.2</span> · © 2026 Felippe Alvarez</span></div></div>
     <dl>
       <dt>Direitos</dt><dd>Todos os direitos reservados.</dd>
       <dt>Licença do aplicativo</dt><dd>Licença de uso proprietária, de uso restrito (minuta abaixo). Titular: Felippe Alvarez.</dd>
@@ -449,6 +457,7 @@
     <details class="manual">
       <summary><strong>Histórico de versões</strong></summary>
       <p class="hint">Critério: MAJOR.MINOR.PATCH. O primeiro número fica em 0 durante os testes; o segundo sobe com função nova; o terceiro, com correções e ajustes. Toda entrega publicada sobe a versão.</p>
+      <p><strong>0.14.2</strong> — Word: parágrafos cortados pela virada de página são juntados e nova opção “Páginas no Word”; versão web: removido o botão “Mostrar na pasta”, que não funciona no navegador.</p>
       <p><strong>0.14.1</strong> — correção: o botão “Converter” para Word/Excel não era ativado ao abrir o PDF.</p>
       <p><strong>0.14.0</strong> — Converter PDF para Word (.docx) e Excel (.xlsx): parágrafos, negrito, tabelas e números em formato brasileiro reconhecidos pela posição do texto; páginas sem texto digital lidas por OCR; imagens não incluídas.</p>
       <p><strong>0.13.0</strong> — opção de descartar a assinatura digital; correção das miniaturas “sem prévia” e do aviso falso de páginas em branco.</p>

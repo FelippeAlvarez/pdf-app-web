@@ -499,8 +499,8 @@ function showDone(r) {
     `<div class="stats">${stat(r.files.length, r.files.length > 1 ? 'arquivos' : 'arquivo')}${stat(mb(r.original_bytes), 'original')}${stat(mb(r.total_bytes), 'final')}${saved > 0 ? stat('−' + saved + '%', 'economia') : ''}</div>` +
     `${saved > 0 ? `<div class="savebar" role="img" aria-label="Redução de ${saved}%"><i style="width:${Math.min(100, saved)}%"></i></div>` : ''}</div>` +
     `<table><thead><tr><th>Arquivo</th><th>Págs.</th><th>Tamanho</th></tr></thead><tbody>${rows}</tbody></table>${warn}` +
-    `<p><button id="btn-reveal">Mostrar na pasta</button></p><div id="out-org">${outputButtons(r.files)}</div>`;
-  $('#btn-reveal').onclick = () => invoke('reveal', { path: r.files[0].path }).catch(() => { });
+    `${IS_WEB ? '' : '<p><button id="btn-reveal">Mostrar na pasta</button></p>'}<div id="out-org">${outputButtons(r.files)}</div>`;
+  if ($('#btn-reveal')) $('#btn-reveal').onclick = () => invoke('reveal', { path: r.files[0].path }).catch(() => { });
   wireOutputButtons($('#out-org'), r.files);
 }
 $('#btn-run').onclick = () => run().catch(e => { setBusy('org', false); toast('err', errMsg(e)); });
@@ -599,7 +599,7 @@ $('#btn-cv-run').onclick = async () => {
     }, 700);
   }
   try {
-    const r = await api('convert', { path: src.path, password: src.password, kind, force_ocr: $('#cv-force').checked, pages: tg.pages || null, out_dir: extOut || dirOf(src.path), tesseract_dir: null });
+    const r = await api('convert', { path: src.path, password: src.password, kind, force_ocr: $('#cv-force').checked, keep_pages: $('#cv-keep').value, pages: tg.pages || null, out_dir: extOut || dirOf(src.path), tesseract_dir: null });
     clearInterval(cvPoll); setBusy('cv', false); showConv(r, kind);
   } catch (e) { clearInterval(cvPoll); setBusy('cv', false); toast('err', errMsg(e), '#result-cv'); }
 };
@@ -609,8 +609,8 @@ function showConv(r, kind) {
   const what = kind === 'docx' ? 'Word (.docx)' : 'Excel (.xlsx)';
   $('#result-cv').innerHTML = `<div class="done-card"><div class="done-head"><span class="done-ok">${CHECK}</span><div><strong>Concluído — ${what}.</strong><div class="muted">${r.pages} página(s) convertida(s); ${r.tables} tabela(s) reconhecida(s); ${r.ocr_pages} por OCR.</div></div></div>` +
     `<div class="stats">${st(r.pages, 'páginas')}${st(r.tables, 'tabelas')}${st(r.ocr_pages, 'por OCR')}</div></div>${notes}` +
-    `<table><thead><tr><th>Arquivo</th><th>Tamanho</th></tr></thead><tbody><tr><td>${esc(r.file.name)}</td><td>${mb(r.file.bytes)}</td></tr></tbody></table><p><button id="btn-reveal3">Mostrar na pasta</button></p><div id="out-cv">${outputButtons([r.file])}</div>`;
-  $('#btn-reveal3').onclick = () => invoke('reveal', { path: r.file.path }).catch(() => { });
+    `<table><thead><tr><th>Arquivo</th><th>Tamanho</th></tr></thead><tbody><tr><td>${esc(r.file.name)}</td><td>${mb(r.file.bytes)}</td></tr></tbody></table>${IS_WEB ? '' : '<p><button id="btn-reveal3">Mostrar na pasta</button></p>'}<div id="out-cv">${outputButtons([r.file])}</div>`;
+  if ($('#btn-reveal3')) $('#btn-reveal3').onclick = () => invoke('reveal', { path: r.file.path }).catch(() => { });
   wireOutputButtons($('#out-cv'), [r.file]);
 }
 // ---- padrões de alerta (editáveis; guardados no aparelho)
@@ -658,8 +658,8 @@ function showExt(r) {
   const st = (b, l) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`;
   $('#result-ext').innerHTML = `<div class="done-card"><div class="done-head"><span class="done-ok">${CHECK}</span><div><strong>Concluído.</strong><div class="muted">${r.pages} página(s): ${r.digital} com texto digital, ${r.ocr} por OCR, ${r.empty} vazia(s)${conf}.</div></div></div>` +
     `<div class="stats">${st(r.pages, 'páginas')}${st(r.digital, 'texto digital')}${st(r.ocr, 'por OCR')}${st(r.empty, 'vazias')}</div></div>${alerts}${none}${perr}${hid}${imgs}${div}${ocrNote}` +
-    `<table><thead><tr><th>Arquivo</th><th>Tamanho</th></tr></thead><tbody>${files}</tbody></table><p><button id="btn-reveal2">Mostrar na pasta</button></p><div id="out-ext">${outputButtons(r.files)}</div>`;
-  $('#btn-reveal2').onclick = () => invoke('reveal', { path: r.files[0].path }).catch(() => { });
+    `<table><thead><tr><th>Arquivo</th><th>Tamanho</th></tr></thead><tbody>${files}</tbody></table>${IS_WEB ? '' : '<p><button id="btn-reveal2">Mostrar na pasta</button></p>'}<div id="out-ext">${outputButtons(r.files)}</div>`;
+  if ($('#btn-reveal2')) $('#btn-reveal2').onclick = () => invoke('reveal', { path: r.files[0].path }).catch(() => { });
   wireOutputButtons($('#out-ext'), r.files);
 }
 

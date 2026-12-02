@@ -183,7 +183,7 @@
       }
     }
     progress('Montando o arquivo…');
-    const fin = await call('cfinish', { key, opts, ocr, kind: r.kind, title: stemOf(key) });
+    const fin = await call('cfinish', { key, opts, ocr, kind: r.kind, title: stemOf(key), keep: r.keep_pages || 'auto' });
     const bin = Uint8Array.from(atob(fin.b64), c => c.charCodeAt(0));
     const mime = r.kind === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const n = await saveFile(r.out_dir, stemOf(key).replace(/_OldAce$/i, '') + '_OldAce.' + r.kind, bin, mime);

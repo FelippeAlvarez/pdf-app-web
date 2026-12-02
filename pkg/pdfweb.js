@@ -23,11 +23,12 @@ export class Doc {
      * @param {string} ocr_json
      * @param {string} kind
      * @param {string} title
+     * @param {string} keep_pages
      * @returns {string}
      */
-    convert_finish(opts_json, ocr_json, kind, title) {
-        let deferred6_0;
-        let deferred6_1;
+    convert_finish(opts_json, ocr_json, kind, title, keep_pages) {
+        let deferred7_0;
+        let deferred7_1;
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(opts_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
@@ -38,23 +39,25 @@ export class Doc {
             const len2 = WASM_VECTOR_LEN;
             const ptr3 = passStringToWasm0(title, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             const len3 = WASM_VECTOR_LEN;
-            wasm.doc_convert_finish(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+            const ptr4 = passStringToWasm0(keep_pages, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            const len4 = WASM_VECTOR_LEN;
+            wasm.doc_convert_finish(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-            var ptr5 = r0;
-            var len5 = r1;
+            var ptr6 = r0;
+            var len6 = r1;
             if (r3) {
-                ptr5 = 0; len5 = 0;
+                ptr6 = 0; len6 = 0;
                 throw takeObject(r2);
             }
-            deferred6_0 = ptr5;
-            deferred6_1 = len5;
-            return getStringFromWasm0(ptr5, len5);
+            deferred7_0 = ptr6;
+            deferred7_1 = len6;
+            return getStringFromWasm0(ptr6, len6);
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_export2(deferred6_0, deferred6_1, 1);
+            wasm.__wbindgen_export2(deferred7_0, deferred7_1, 1);
         }
     }
     /**
@@ -296,13 +299,6 @@ export class ProcessResult {
         }
     }
     /**
-     * @returns {number}
-     */
-    part_count() {
-        const ret = wasm.processresult_part_count(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
      * @param {number} i
      * @returns {Uint8Array}
      */
@@ -318,6 +314,13 @@ export class ProcessResult {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
+    }
+    /**
+     * @returns {number}
+     */
+    part_count() {
+        const ret = wasm.processresult_part_count(this.__wbg_ptr);
+        return ret >>> 0;
     }
 }
 if (Symbol.dispose) ProcessResult.prototype[Symbol.dispose] = ProcessResult.prototype.free;
